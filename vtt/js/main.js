@@ -27,7 +27,8 @@ const board = new Board($("#cv"), {
   onSelect: t => { if (isMaster() && S.tab === "tokens") renderPanel(); },
   onCamera: () => { if (isMaster()) sendCamera(); },
   onTokenDrag: (id, x, y) => { if (isMaster()) sendDrag(id, x, y); },
-  onTokenMove: onTokenMove
+  onTokenMove: onTokenMove,
+  onTokenResize: onTokenResize
 });
 const banner = new Banner($("#banner"));
 const cine = new Cinematic($("#cine"), {
@@ -201,6 +202,15 @@ const sendCamThrottled = throttle(sendCamNow, 70);
 const persistCamera = debounce(() => { if (isMaster() && S.session) api.patchSession(S.session.id, { camera: board.getView() }).catch(() => {}); }, 1500);
 function sendCamera(now) { if (now) sendCamNow(); else sendCamThrottled(); persistCamera(); }
 const sendDrag = throttle((id, x, y) => S.rt?.sendCtl("drag", { id, x, y }), 50);
+
+async function onTokenResize(id, grid_w, grid_h, old) {
+  board.upsertToken({ ...old, grid_w, grid_h });                         // otimista
+  try {
+    await api.patchToken(id, { grid_w, grid_h });
+    const t = S.tokens.find(x => x.id === id); if (t) Object.assign(t, { grid_w, grid_h });
+    if (S.tab === "tokens") renderPanel();
+  } catch (e) { board.upsertToken(old); fail(e); }
+}
 
 async function onTokenMove(id, x, y, old) {
   board.upsertToken({ ...old, x, y }); board.clearRemoteDrag(id);        // otimista
@@ -445,7 +455,7 @@ function tokenDialog(t) {
     <div class="editor"><div class="two">
       <label class="f"><span class="lbl">Largura (casas)</span><input class="inp" name="gw" type="number" min="1" max="12" value="${t?.grid_w ?? 1}"></label>
       <label class="f"><span class="lbl">Altura (casas)</span><input class="inp" name="gh" type="number" min="1" max="12" value="${t?.grid_h ?? 1}"></label></div>
-      <label class="f"><span class="lbl">Cor da borda</span><input type="color" name="color" value="${esc(t?.color || "#d3202d")}"></label>
+      <label class="f"><span class="lbl">Cor de fundo</span><input type="color" name="color" value="${esc(t?.color || "#d3202d")}"></label>
       <label class="f"><span class="lbl">Dono (jogador que pode movê-lo)</span><select class="inp" name="owner"><option value="">— só o Mestre —</option>
         ${players.map(p => `<option value="${p.user_id}" ${t?.owner_id === p.user_id ? "selected" : ""}>${esc(p.display_name)}</option>`).join("")}</select></label>
       <label class="chk"><input type="checkbox" name="hidden" ${t?.hidden ? "checked" : ""}> Oculto para jogadores</label></div>`,

@@ -117,11 +117,26 @@ export class Board {
     }
     return null;
   }
+  /** Alça no canto inferior direito do token selecionado (só Mestre). */
+  handleSize() { return Math.min(16 / this.cam.z, (this.scene?.grid_size || 70) * 0.4); }
+  handleHit(w) {
+    const t = this.isMaster && this.selected && this.tokens.get(this.selected);
+    if (!t) return null;
+    const gs = this.scene?.grid_size || 70, p = this.pos(t), hs = Math.max(this.handleSize(), 22 / this.cam.z);
+    const ex = p.x + t.grid_w * gs, ey = p.y + t.grid_h * gs;
+    return w.x >= ex - hs && w.x <= ex + hs * 0.4 && w.y >= ey - hs && w.y <= ey + hs * 0.4 ? t : null;
+  }
+  cancelResize() { if (this.resize_) { this.tokens.set(this.resize_.id, this.resize_.old); this.resize_ = null; this.invalidate(); } }
   down(e) {
     this.cv.setPointerCapture(e.pointerId);
     const p = this.pt(e); this.ptrs.set(e.pointerId, p);
-    if (this.ptrs.size === 2) { this.drag = null; this.pan = null; this.startPinch(); return; }
+    if (this.ptrs.size === 2) { this.drag = null; this.pan = null; this.cancelResize(); this.startPinch(); return; }
     const w = this.toWorld(p), t = e.button === 0 ? this.hit(w) : null;
+    const rt = e.button === 0 && this.handleHit(w);
+    if (rt) {                                    // alça de redimensionar (só Mestre)
+      this.resize_ = { id: rt.id, old: rt, gw: rt.grid_w, gh: rt.grid_h };
+      return;
+    }
     if (t) {
       this.select(t.id);
       if (this.canMove(t)) {
@@ -136,6 +151,17 @@ export class Board {
     if (!this.ptrs.has(e.pointerId)) return;
     const p = this.pt(e); this.ptrs.set(e.pointerId, p);
     if (this.pinch && this.ptrs.size >= 2) return this.doPinch();
+    if (this.resize_) {
+      const r = this.resize_, t = this.tokens.get(r.id), w = this.toWorld(p);
+      if (!t) return;
+      const gs = this.scene?.grid_size || 70, o = this.pos(t), { w: mw, h: mh } = this.world;
+      // limita ao tamanho do mapa e encaixa na grade (mínimo 1 casa)
+      const maxW = Math.max(1, Math.floor((mw - o.x) / gs + 1e-6)), maxH = Math.max(1, Math.floor((mh - o.y) / gs + 1e-6));
+      r.gw = clamp(Math.round((w.x - o.x) / gs), 1, maxW);
+      r.gh = clamp(Math.round((w.y - o.y) / gs), 1, maxH);
+      if (r.gw !== t.grid_w || r.gh !== t.grid_h) { this.tokens.set(r.id, { ...t, grid_w: r.gw, grid_h: r.gh }); this.invalidate(); }
+      return;
+    }
     if (this.drag) {
       const d = this.drag, w = this.toWorld(p);
       if (!d.moved && Math.hypot(p.x - d.sx, p.y - d.sy) < 4) return;
@@ -151,6 +177,12 @@ export class Board {
   up(e) {
     this.ptrs.delete(e.pointerId);
     if (this.ptrs.size < 2) this.pinch = null;
+    if (this.resize_ && !this.ptrs.size) {
+      const r = this.resize_; this.resize_ = null;
+      if (r.gw !== r.old.grid_w || r.gh !== r.old.grid_h) this.cb.onTokenResize?.(r.id, r.gw, r.gh, r.old);
+      else this.tokens.set(r.id, r.old);
+      this.invalidate();
+    }
     if (this.drag && !this.ptrs.size) {
       const d = this.drag; this.drag = null;
       const t = this.tokens.get(d.id), o = this.over.get(d.id);
@@ -211,24 +243,25 @@ export class Board {
     for (const t of this.tokens.values()) this.drawToken(t, gs);
   }
   drawToken(t, gs) {
-    const { ctx, cam } = this, p = this.pos(t), w = t.grid_w * gs, h = t.grid_h * gs, pad = gs * 0.04;
-    const x = p.x + pad, y = p.y + pad, tw = w - pad * 2, th = h - pad * 2, r = Math.min(tw, th) * 0.14;
+    const { ctx, cam } = this, p = this.pos(t), w = t.grid_w * gs, h = t.grid_h * gs;
+    const x = p.x, y = p.y, tw = w, th = h;       // ocupa exatamente as casas da grade, sem borda
     ctx.save();
     if (t.hidden) ctx.globalAlpha = 0.45;
-    ctx.beginPath(); ctx.roundRect(x, y, tw, th, r);
-    ctx.fillStyle = t.color || "#d3202d"; ctx.fill();
     const im = this.img(t.image_url);
-    if (im) { ctx.save(); ctx.clip(); ctx.drawImage(im, x, y, tw, th); ctx.restore(); }
+    if (im) ctx.drawImage(im, x, y, tw, th);
     else {
+      ctx.fillStyle = t.color || "#d3202d"; ctx.fillRect(x, y, tw, th);
       ctx.fillStyle = "#fff"; ctx.font = `700 ${Math.min(tw, th) * 0.45}px Optima, "Segoe UI", sans-serif`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText((t.name || "?").trim().slice(0, 2).toUpperCase(), x + tw / 2, y + th / 2 + th * 0.03);
     }
-    ctx.lineWidth = (this.selected === t.id ? 3 : 1.5) / cam.z;
-    ctx.strokeStyle = this.selected === t.id ? "#fff" : "rgba(0,0,0,.7)";
-    if (t.hidden) ctx.setLineDash([6 / cam.z, 4 / cam.z]);
-    ctx.beginPath(); ctx.roundRect(x, y, tw, th, r); ctx.stroke();
     ctx.restore();
+    if (this.isMaster && this.selected === t.id) {   // alça de redimensionar
+      const hs = this.handleSize();
+      ctx.save(); ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(0,0,0,.8)"; ctx.lineWidth = 1.5 / cam.z;
+      ctx.fillRect(x + tw - hs, y + th - hs, hs, hs); ctx.strokeRect(x + tw - hs, y + th - hs, hs, hs);
+      ctx.restore();
+    }
     if (t.name && cam.z > 0.25) {
       ctx.save(); ctx.font = `700 ${Math.max(12 / cam.z, gs * 0.2)}px Optima, "Segoe UI", sans-serif`;
       ctx.textAlign = "center"; ctx.textBaseline = "top";
