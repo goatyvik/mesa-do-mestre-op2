@@ -1,6 +1,6 @@
 import * as api from "./api.js";
 import { connectRealtime } from "./realtime.js";
-import { Board } from "./board.js";
+import { Board } from "./board.js?v=2";
 import { Banner, Cinematic } from "./overlays.js";
 import { REC } from "../config.js";
 
