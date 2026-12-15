@@ -351,6 +351,11 @@ const saveGrid = debounce(() => {
 $("#pbody").addEventListener("input", e => { if (e.target.closest("#gridEd")) saveGrid(); });
 $("#pbody").addEventListener("change", e => { if (e.target.closest("#gridEd")) saveGrid(); });
 
+function sizeSlider(t) {
+  const max = Math.max(1, board.maxGridW(t)), v = Math.min(t.grid_w, max);
+  return `<label class="f tsize"><span class="lbl">Tamanho: <b data-tsl>${v}</b> ${v === 1 ? "casa" : "casas"} de largura</span>
+    <input type="range" data-tsize="${t.id}" min="1" max="${max}" step="1" value="${v}"></label>`;
+}
 function panelTokens() {
   const sel = board.selected;
   return `<button class="btn" data-a="tok-new">+ Novo token</button>
@@ -360,7 +365,7 @@ function panelTokens() {
       <button class="ib" data-a="tok-hide" data-id="${t.id}" title="${t.hidden ? "Revelar" : "Ocultar"}">${t.hidden ? "👁" : "🚫"}</button>
       <button class="ib" data-a="tok-edit" data-id="${t.id}" title="Editar">✎</button>
       <button class="ib danger" data-a="tok-del" data-id="${t.id}" title="Excluir">🗑</button>
-    </div>`).join("") || `<div class="empty">Nenhum token nesta cena.</div>`}`;
+    </div>${t.id === sel ? sizeSlider(t) : ""}`).join("") || `<div class="empty">Nenhum token nesta cena.</div>`}`;
 }
 
 function panelCine() {
@@ -386,6 +391,18 @@ function panelPeople() {
 $("#pbody").addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b || b.tagName === "SELECT") return;
   const id = b.dataset.id; actions[b.dataset.a]?.(id)?.catch?.(fail);
+});
+$("#pbody").addEventListener("input", e => {          // slider de tamanho: prévia ao vivo
+  const r = e.target.closest("input[data-tsize]"); if (!r) return;
+  const t = board.tokens.get(r.dataset.tsize); if (!t) return;
+  const gw = +r.value; board.upsertToken({ ...t, grid_w: gw, grid_h: board.gridH(t, gw) });
+  const l = r.closest(".tsize").querySelector("[data-tsl]"); if (l) l.textContent = gw;
+});
+$("#pbody").addEventListener("change", e => {          // ao soltar, salva
+  const r = e.target.closest("input[data-tsize]"); if (!r) return;
+  const t = S.tokens.find(x => x.id === r.dataset.tsize); if (!t) return;
+  const gw = +r.value, cur = board.tokens.get(t.id);
+  onTokenResize(t.id, gw, board.gridH(cur, gw), t);
 });
 $("#pbody").addEventListener("change", e => { const s = e.target.closest("select[data-a=role]"); if (s) api.setMemberRole(S.session.id, s.dataset.id, s.value).catch(fail); });
 
@@ -452,16 +469,14 @@ function tokenDialog(t) {
   const f = openDialog(t ? "Editar token" : "Novo token", `
     <label class="f"><span class="lbl">Nome</span><input class="inp" name="name" maxlength="40" value="${esc(t?.name || "")}"></label>
     ${uploadHtml("tokenimg", "Imagem do token", REC.token, "image/png,image/jpeg,image/webp,image/gif", t?.image_url)}
-    <div class="editor"><div class="two">
-      <label class="f"><span class="lbl">Largura (casas)</span><input class="inp" name="gw" type="number" min="1" max="12" value="${t?.grid_w ?? 1}"></label>
-      <label class="f"><span class="lbl">Altura (casas)</span><input class="inp" name="gh" type="number" min="1" max="12" value="${t?.grid_h ?? 1}"></label></div>
+    <div class="editor">
       <label class="f"><span class="lbl">Cor de fundo</span><input type="color" name="color" value="${esc(t?.color || "#d3202d")}"></label>
       <label class="f"><span class="lbl">Dono (jogador que pode movê-lo)</span><select class="inp" name="owner"><option value="">— só o Mestre —</option>
         ${players.map(p => `<option value="${p.user_id}" ${t?.owner_id === p.user_id ? "selected" : ""}>${esc(p.display_name)}</option>`).join("")}</select></label>
       <label class="chk"><input type="checkbox" name="hidden" ${t?.hidden ? "checked" : ""}> Oculto para jogadores</label></div>`,
     t ? "Salvar" : "Criar token", async form => {
       const image_url = await maybeUpload(form, "tokenimg", "tokens", t?.image_url);
-      const row = { name: form.elements.name.value.trim(), image_url, grid_w: +form.elements.gw.value || 1, grid_h: +form.elements.gh.value || 1,
+      const row = { name: form.elements.name.value.trim(), image_url, grid_w: t?.grid_w ?? 1, grid_h: t?.grid_h ?? 1,
         color: form.elements.color.value, owner_id: form.elements.owner.value || null, hidden: form.elements.hidden.checked };
       if (t) {
         await api.patchToken(t.id, row);

@@ -24,6 +24,16 @@ export class Board {
   /* ---------- estado ---------- */
   get isMaster() { return this.role === "master"; }
   get canCam() { return this.isMaster || !this.follow; }
+  /** Proporção altura/largura: a da imagem do token (sem achatar em quadrado); sem imagem, a das casas. */
+  aspect(t) { const im = this.img(t.image_url); return im ? im.naturalHeight / im.naturalWidth : t.grid_h / t.grid_w; }
+  /** Tamanho em px do mundo: largura = casas × grade; altura segue a proporção. */
+  dims(t) { const w = t.grid_w * (this.scene?.grid_size || 70); return { w, h: w * this.aspect(t) }; }
+  gridH(t, gw) { return Math.max(1, Math.round(gw * this.aspect(t))); }
+  /** Maior largura (em casas) que ainda cabe no mapa a partir da posição atual. */
+  maxGridW(t) {
+    const gs = this.scene?.grid_size || 70, o = this.pos(t), { w: mw, h: mh } = this.world;
+    return Math.max(1, Math.floor(Math.min((mw - o.x) / gs, (mh - o.y) / (gs * this.aspect(t))) + 1e-6));
+  }
   canMove(t) { return this.isMaster || (this.role === "player" && t.owner_id === this.userId && !t.hidden); }
   get world() { const i = this.mapImg; return { w: i?.naturalWidth || DEF_W, h: i?.naturalHeight || DEF_H }; }
   invalidate() { this.dirty = true; }
@@ -110,10 +120,10 @@ export class Board {
   toWorld(p) { return { x: (p.x - this.cam.x) / this.cam.z, y: (p.y - this.cam.y) / this.cam.z }; }
   pos(t) { return this.over.get(t.id) || t; }
   hit(w) {
-    const gs = this.scene?.grid_size || 70, arr = [...this.tokens.values()];
+    const arr = [...this.tokens.values()];
     for (let i = arr.length - 1; i >= 0; i--) {
-      const t = arr[i], p = this.pos(t);
-      if (w.x >= p.x && w.x <= p.x + t.grid_w * gs && w.y >= p.y && w.y <= p.y + t.grid_h * gs) return t;
+      const t = arr[i], p = this.pos(t), d = this.dims(t);
+      if (w.x >= p.x && w.x <= p.x + d.w && w.y >= p.y && w.y <= p.y + d.h) return t;
     }
     return null;
   }
@@ -122,8 +132,8 @@ export class Board {
   handleHit(w) {
     const t = this.isMaster && this.selected && this.tokens.get(this.selected);
     if (!t) return null;
-    const gs = this.scene?.grid_size || 70, p = this.pos(t), hs = Math.max(this.handleSize(), 22 / this.cam.z);
-    const ex = p.x + t.grid_w * gs, ey = p.y + t.grid_h * gs;
+    const p = this.pos(t), d = this.dims(t), hs = Math.max(this.handleSize(), 22 / this.cam.z);
+    const ex = p.x + d.w, ey = p.y + d.h;
     return w.x >= ex - hs && w.x <= ex + hs * 0.4 && w.y >= ey - hs && w.y <= ey + hs * 0.4 ? t : null;
   }
   cancelResize() { if (this.resize_) { this.tokens.set(this.resize_.id, this.resize_.old); this.resize_ = null; this.invalidate(); } }
@@ -154,11 +164,9 @@ export class Board {
     if (this.resize_) {
       const r = this.resize_, t = this.tokens.get(r.id), w = this.toWorld(p);
       if (!t) return;
-      const gs = this.scene?.grid_size || 70, o = this.pos(t), { w: mw, h: mh } = this.world;
-      // limita ao tamanho do mapa e encaixa na grade (mínimo 1 casa)
-      const maxW = Math.max(1, Math.floor((mw - o.x) / gs + 1e-6)), maxH = Math.max(1, Math.floor((mh - o.y) / gs + 1e-6));
-      r.gw = clamp(Math.round((w.x - o.x) / gs), 1, maxW);
-      r.gh = clamp(Math.round((w.y - o.y) / gs), 1, maxH);
+      const gs = this.scene?.grid_size || 70, o = this.pos(t);
+      // largura em casas inteiras (mín. 1), limitada pelo tamanho do mapa; a altura segue a proporção da imagem
+      r.gw = clamp(Math.round((w.x - o.x) / gs), 1, this.maxGridW(t)); r.gh = this.gridH(t, r.gw);
       if (r.gw !== t.grid_w || r.gh !== t.grid_h) { this.tokens.set(r.id, { ...t, grid_w: r.gw, grid_h: r.gh }); this.invalidate(); }
       return;
     }
@@ -243,12 +251,12 @@ export class Board {
     for (const t of this.tokens.values()) this.drawToken(t, gs);
   }
   drawToken(t, gs) {
-    const { ctx, cam } = this, p = this.pos(t), w = t.grid_w * gs, h = t.grid_h * gs;
-    const x = p.x, y = p.y, tw = w, th = h;       // ocupa exatamente as casas da grade, sem borda
+    const { ctx, cam } = this, p = this.pos(t), { w, h } = this.dims(t);
+    const x = p.x, y = p.y, tw = w, th = h;       // largura = casas da grade; altura mantém a proporção original da imagem
     ctx.save();
     if (t.hidden) ctx.globalAlpha = 0.45;
     const im = this.img(t.image_url);
-    if (im) ctx.drawImage(im, x, y, tw, th);
+    if (im) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, x, y, tw, th); }
     else {
       ctx.fillStyle = t.color || "#d3202d"; ctx.fillRect(x, y, tw, th);
       ctx.fillStyle = "#fff"; ctx.font = `700 ${Math.min(tw, th) * 0.45}px Optima, "Segoe UI", sans-serif`;
