@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mesa VTT · Ordem Paranormal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050508">
+<link rel="icon" href="../el-morte.png">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="vtt.css">
+</head>
+<body class="vtt">
+
+<header id="hotbar">
+  <a class="brand" href="../index.html#ameacas" aria-label="Mesa do Mestre">
+    <span class="sig" aria-hidden="true">ordem</span>
+    <b>MESA DO MESTRE</b>
+  </a>
+  <nav id="tabs" aria-label="Seções">
+    <a href="../index.html#ameacas">Ameaças</a>
+    <a href="../index.html#npcs">NPCs</a>
+    <a href="../index.html#fichas">Fichas</a>
+    <a href="index.html" class="on">Mesa VTT</a>
+  </nav>
+  <div id="ctx" hidden></div>
+  <div id="tblInfo" class="tbl-info" hidden>
+    <span id="roleBadge" class="badge"></span>
+    <button id="codeBtn" class="ib" title="Copiar código da mesa"></button>
+    <button id="presBtn" class="ib" title="Quem está conectado"><span id="presN">0</span> online</button>
+    <span id="netDot" class="dot" title="Conexão"></span>
+    <button id="leaveBtn" class="ib danger" title="Sair da mesa">Sair</button>
+  </div>
+</header>
+
+<!-- ============ LOBBY ============ -->
+<main id="lobby">
+  <div class="head">
+    <div class="ghost" aria-hidden="true">mesa online</div>
+    <div class="kicker">Mesa virtual · Multiplayer</div>
+    <h1 class="h1">Mesa VTT</h1>
+    <p class="lead">O Mestre cria uma mesa e passa o código. Os jogadores entram como espectadores e acompanham mapa, cenas, câmera e cinemáticas em tempo real.</p>
+  </div>
+  <div id="lobbyMsg" class="msg" hidden></div>
+  <div class="lob-grid">
+    <form id="fCreate" class="panelbox">
+      <h2>Criar mesa (Mestre)</h2>
+      <label class="f"><span class="lbl">Nome da mesa</span><input class="inp" name="name" maxlength="60" placeholder="Ex.: Campanha Sangue Frio" required></label>
+      <label class="f"><span class="lbl">Seu nome</span><input class="inp" name="who" maxlength="32" placeholder="Mestre" required></label>
+      <button class="btn red" type="submit">Criar mesa</button>
+    </form>
+    <form id="fJoin" class="panelbox">
+      <h2>Entrar com código</h2>
+      <label class="f"><span class="lbl">Código da mesa</span><input class="inp code" name="code" maxlength="6" placeholder="ABC123" autocapitalize="characters" autocomplete="off" required></label>
+      <label class="f"><span class="lbl">Seu nome</span><input class="inp" name="who" maxlength="32" placeholder="Agente" required></label>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+  </div>
+  <section class="sec" id="mineSec" hidden>
+    <h2>Minhas mesas</h2>
+    <div class="list" id="mine"></div>
+  </section>
+  <div class="foot">
+    <span>Seus dados de mestre (ameaças, NPCs, fichas) continuam salvos só neste navegador — o VTT é uma parte separada.</span>
+  </div>
+</main>
+
+<!-- ============ MESA ============ -->
+<section id="table" hidden>
+  <div id="stage"><canvas id="cv"></canvas></div>
+
+  <div id="toolbar">
+    <button class="ib" id="tFit" title="Enquadrar mapa">⤢</button>
+    <button class="ib" id="tZin" title="Aproximar">＋</button>
+    <button class="ib" id="tZout" title="Afastar">－</button>
+    <button class="ib on" id="tSnap" title="Alinhar tokens à grade (Alt inverte)">Grade ⌗</button>
+    <button class="ib on" id="tFollow" title="Acompanhar a câmera do Mestre">Seguir mestre</button>
+    <button class="ib" id="tPanel" title="Painel do Mestre">☰ Painel</button>
+  </div>
+
+  <aside id="panel" hidden>
+    <div class="tabs2" id="ptabs">
+      <button data-p="scenes" class="on">Cenas</button>
+      <button data-p="tokens">Tokens</button>
+      <button data-p="cine">Cinemáticas</button>
+      <button data-p="people">Jogadores</button>
+    </div>
+    <div class="pbody" id="pbody"></div>
+  </aside>
+
+  <div id="presPop" hidden></div>
+  <div id="viewTag" class="viewtag"></div>
+</section>
+
+<!-- ============ OVERLAYS ============ -->
+<div id="banner" hidden><img alt=""><div class="bn-cap" id="bnCap"></div></div>
+
+<div id="cine" hidden>
+  <div class="cine-win">
+    <div class="cine-bar">
+      <span class="rec"></span><b data-title>Cinemática</b><span class="sp"></span>
+      <button class="ib" data-mute title="Mutar">🔇</button>
+      <button class="ib" data-fs title="Tela cheia">⛶</button>
+      <button class="ib danger mo" data-stop title="Encerrar para todos">Encerrar</button>
+    </div>
+    <div class="cine-vid">
+      <video playsinline preload="auto"></video>
+      <button class="cine-tap" data-tap hidden></button>
+    </div>
+    <div class="cine-ctl mo">
+      <button class="ib" data-play title="Play / Pausa">⏯</button>
+      <input type="range" data-seek min="0" max="0" step="0.1" value="0">
+      <span class="tm" data-time>0:00</span>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

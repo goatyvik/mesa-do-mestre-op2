@@ -1,0 +1,123 @@
+/* VTT — herda tokens/fontes do ../style.css (mesmo visual do site) */
+body.vtt{overflow:hidden}
+.vtt #tabs a.on{background:#f4f2ee;color:#000}
+#lobby{padding:calc(var(--hb) + 26px) clamp(14px,4vw,56px) 60px;max-width:1100px;margin:0 auto;height:100%;overflow:auto}
+.msg{border:1px solid var(--red);background:#2a0c10;padding:12px 14px;margin:0 0 18px;font-size:14px}
+.lob-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.panelbox{background:var(--panel);border:1px solid var(--line);padding:18px;display:grid;gap:12px;align-content:start}
+.panelbox h2{margin:0;font-family:var(--f-title);font-weight:400;font-size:26px}
+.inp.code{font-family:var(--f-type);letter-spacing:.35em;text-transform:uppercase;font-size:20px;text-align:center}
+.row .role{font-family:var(--f-type);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* barra de informações da mesa (no hotbar) */
+.tbl-info{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tbl-info[hidden]{display:none}
+.badge{font-family:var(--f-bold);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px;background:#222;border:1px solid var(--line2)}
+.badge.master{background:var(--red);border-color:var(--red);color:#fff}
+.badge.player{background:var(--violet);border-color:var(--violet);color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;background:#777}
+.dot.online{background:var(--green);box-shadow:0 0 8px var(--green)}
+.dot.conectando{background:var(--gold)}
+#codeBtn{font-family:var(--f-type);letter-spacing:.2em}
+
+/* mesa */
+#table{position:fixed;inset:var(--hb) 0 0 0}
+#table[hidden]{display:none}
+#stage{position:absolute;inset:0;background:#050508;touch-action:none}
+#cv{display:block;touch-action:none;cursor:grab}
+#toolbar{position:absolute;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;flex-wrap:wrap;z-index:5;max-width:calc(100% - 20px)}
+#toolbar .ib{background:#0b0b10e6;backdrop-filter:blur(6px)}
+#toolbar .ib.on{background:#f4f2ee;color:#000;border-color:#f4f2ee}
+.viewtag{position:absolute;left:10px;top:10px;font-family:var(--f-type);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+body:not(.is-master) .mo{display:none!important}
+body.is-master #tFollow{display:none}
+body:not(.is-master) #tPanel{display:none}
+
+#panel{position:absolute;top:0;right:0;bottom:0;width:min(360px,100%);background:#0b0b10f2;border-left:1px solid var(--line2);z-index:6;display:flex;flex-direction:column}
+#panel[hidden]{display:none}
+.tabs2{display:flex;border-bottom:1px solid var(--line)}
+.tabs2 button{flex:1;background:none;border:0;padding:11px 4px;font-family:var(--f-bold);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tabs2 button.on{color:#000;background:#f4f2ee}
+.pbody{flex:1;overflow:auto;padding:12px;display:grid;gap:10px;align-content:start}
+.pbody h3{margin:6px 0 0;font-family:var(--f-bold);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid #555}
+.item.act{border-left-color:var(--red);background:#1a1014}
+.item b{flex:1;min-width:0;font-weight:400;font-family:var(--f-title);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{display:block;color:var(--muted);font-size:12px;font-family:var(--f-body)}
+.item .ib{height:30px;min-width:30px;font-size:11px;padding:0 7px}
+.item select{background:#0b0b10;border:1px solid var(--line2);height:30px;font-size:12px}
+.hint{color:var(--muted);font-size:12.5px;margin:0}
+.editor{display:grid;gap:8px;background:var(--panel2);border:1px solid var(--line2);padding:10px}
+.editor .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.editor input[type=color]{width:100%;height:38px;padding:2px;background:#08080c;border:1px solid var(--line)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px}
+
+#presPop{position:absolute;right:12px;top:10px;z-index:7;min-width:220px;background:var(--panel2);border:1px solid var(--line2);padding:10px;box-shadow:0 18px 50px #000c}
+#presPop[hidden]{display:none}
+#presPop .p{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+#presPop .p i{width:8px;height:8px;border-radius:50%;background:#555;flex:none}
+#presPop .p.on i{background:var(--green)}
+#presPop .p em{margin-left:auto;font-style:normal;font-family:var(--f-type);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* ===== BANNER DE CENA ===== */
+#banner{position:fixed;inset:0;z-index:400;background:#000;opacity:0;transition:opacity .55s ease;display:grid;place-items:center;pointer-events:none}
+#banner[hidden]{display:none}
+#banner.in{opacity:1;pointer-events:auto}
+#banner:not(.in){transition-duration:.9s}
+#banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bn-cap{position:relative;z-index:1;font-family:var(--f-title);font-size:clamp(28px,6vw,64px);text-shadow:0 4px 30px #000;text-align:center;padding:0 20px}
+#banner::after{content:"";position:absolute;left:50%;bottom:7%;width:34px;height:34px;margin-left:-17px;border:3px solid #fff3;border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== JANELA DE CINEMÁTICA ===== */
+#cine{position:fixed;inset:0;z-index:350;background:#000c;display:grid;place-items:center;opacity:0;transition:opacity .35s;padding:16px}
+#cine[hidden]{display:none}
+#cine.in{opacity:1}
+.cine-win{width:min(1100px,100%);background:#06060a;border:1px solid var(--line2);box-shadow:0 30px 120px #000;display:flex;flex-direction:column;max-height:100%}
+.cine-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.cine-bar b{font-family:var(--f-title);font-weight:400;font-size:19px}
+.cine-bar .sp{flex:1}
+.rec{width:9px;height:9px;border-radius:50%;background:var(--red);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.cine-vid{position:relative;background:#000;aspect-ratio:16/9;min-height:0}
+.cine-vid video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.cine-tap{position:absolute;inset:0;margin:auto;width:max-content;height:48px;padding:0 22px;background:#f4f2ee;color:#000;border:0;font-family:var(--f-bold);font-weight:700;letter-spacing:.06em}
+.cine-tap[hidden]{display:none}
+.cine-ctl{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.cine-ctl input{flex:1;accent-color:var(--red)}
+.cine-ctl .tm{font-family:var(--f-type);font-size:12px;color:var(--muted);min-width:84px;text-align:right}
+#cine:fullscreen{background:#000;padding:0}
+#cine:fullscreen .cine-win{width:100%;height:100%;max-width:none;border:0}
+#cine:fullscreen .cine-vid{flex:1;aspect-ratio:auto}
+
+/* ===== DIÁLOGOS ===== */
+dialog{background:var(--panel2);color:var(--text);border:1px solid var(--line2);padding:0;width:min(520px,94vw);max-height:92vh;overflow:auto;box-shadow:0 30px 100px #000}
+dialog::backdrop{background:#000b}
+dialog form{display:grid;gap:12px;padding:18px}
+dialog h2{margin:0;font-family:var(--f-title);font-weight:400;font-size:26px}
+.up{border:1px dashed var(--line2);padding:12px;display:grid;gap:8px;background:#08080c}
+.up .rec-t{font-family:var(--f-type);font-size:12px;color:var(--gold)}
+.up .info{font-size:12.5px;color:var(--muted)}
+.up .info.warn{color:var(--gold)}
+.up .info.bad{color:#ff6b73}
+.up .prev{max-height:130px;max-width:100%;object-fit:contain;justify-self:start;border:1px solid var(--line2)}
+.up .prev[hidden]{display:none}
+.dlg-act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.busy{opacity:.6;pointer-events:none}
+@media (max-width:640px){
+  .tbl-info .ib#presBtn{padding:0 6px}
+  #leaveBtn{display:none}
+  #toolbar .ib{height:38px}
+  #panel{width:100%;top:40%;border-left:0;border-top:1px solid var(--line2)}
+}
+
+.tbl-info{white-space:nowrap;flex:none}
+@media (max-width:980px){
+  .brand b{display:none}
+  .vtt #tabs a{padding:8px 8px;font-size:11px;letter-spacing:.08em;white-space:nowrap}
+}
+@media (max-width:640px){
+  .vtt #tabs a:not(.on){display:none}
+  .badge{font-size:10px;padding:4px 6px}
+  #codeBtn{letter-spacing:.1em;padding:0 6px}
+}
