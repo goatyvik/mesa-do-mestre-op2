@@ -121,3 +121,7 @@ dialog h2{margin:0;font-family:var(--f-title);font-weight:400;font-size:26px}
   .badge{font-size:10px;padding:4px 6px}
   #codeBtn{letter-spacing:.1em;padding:0 6px}
 }
+
+.tsize{margin:-2px 0 6px;padding:6px 10px 8px;background:var(--panel);border:1px solid var(--line);border-top:0;border-left:4px solid var(--red)}
+.tsize .lbl b{color:#fff;font-weight:700}
+.tsize input[type=range]{width:100%;accent-color:var(--red)}
