@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mesa do Mestre · Ordem Paranormal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050508">
+<meta name="description" content="Ferramenta de mestre para Ordem Paranormal: fichas de ameaça editáveis, NPCs e links de fichas de jogadores.">
+<link rel="icon" href="el-morte.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="hotbar">
+  <a class="brand" href="#ameacas" aria-label="Mesa do Mestre">
+    <span class="sig" aria-hidden="true">ordem</span>
+    <b>MESA DO MESTRE</b>
+  </a>
+  <nav id="tabs" aria-label="Seções">
+    <a href="#ameacas" data-tab="ameacas">Ameaças</a>
+    <a href="#npcs" data-tab="npcs">NPCs</a>
+    <a href="#fichas" data-tab="fichas">Fichas</a>
+    <a href="vtt/index.html" data-tab="vtt">Mesa VTT</a>
+  </nav>
+  <div id="ctx" hidden></div>
+  <div class="menu">
+    <button id="bMenu" class="ib" title="Backup dos dados" aria-label="Backup dos dados"></button>
+    <div id="menuPop" hidden>
+      <button id="bExport">Exportar backup (.json)</button>
+      <button id="bImport">Importar backup…</button>
+      <p>Tudo fica salvo apenas neste navegador. Exporte um backup de vez em quando.</p>
+    </div>
+    <input id="fileImport" type="file" accept="application/json" hidden>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<div id="sheetLayer" hidden>
+  <div class="stage" id="stage"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="fields.js"></script>
+<script src="pdf-lib.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
