@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ficha OP II · Ordem Paranormal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050508">
+<meta name="description" content="Ficha digital de Ordem Paranormal RPG II (fase experimental): atributos, perícias, dados e rolagens.">
+<link rel="icon" href="../el-morte.png">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="ficha-op2.css?v=1">
+</head>
+<body class="op2">
+
+<header id="hotbar">
+  <a class="brand" href="../index.html#ameacas" aria-label="Mesa do Mestre"><span class="sig" aria-hidden="true">ordem</span><b>MESA DO MESTRE</b></a>
+  <nav id="tabs" aria-label="Seções">
+    <a href="../index.html#ameacas">Ameaças</a>
+    <a href="../index.html#npcs">NPCs</a>
+    <a href="../index.html#fichas">Fichas</a>
+    <a href="../ficha-op1/index.html">Ficha OP I</a>
+    <a href="index.html" class="on">Ficha OP II</a>
+    <a href="../vtt/index.html">Mesa VTT</a>
+  </nav>
+</header>
+
+<main id="view">
+  <div class="head">
+    <div class="ghost" aria-hidden="true">ordem II</div>
+    <div class="kicker">Ficha · Ordem Paranormal RPG II</div>
+    <h1 class="h1">Ficha de Ordem II</h1>
+  </div>
+
+  <div class="exp" role="note">
+    <b>Fase experimental</b>
+    <span>Esta ficha segue o playtest de Ordem Paranormal RPG II e ainda pode mudar. Os dados ficam salvos só neste navegador — exporte um backup de vez em quando.</span>
+  </div>
+
+  <div class="bar" id="bar">
+    <label class="sr" for="selChar">Personagem</label>
+    <select id="selChar" class="inp sel"></select>
+    <button class="ib" id="bNew" title="Nova ficha">+ <span>Nova</span></button>
+    <button class="ib" id="bDup" title="Duplicar ficha">Duplicar</button>
+    <button class="ib danger" id="bDel" title="Excluir ficha">Excluir</button>
+    <span class="sp"></span>
+    <button class="ib" id="bExp" title="Exportar fichas (.json)">Exportar</button>
+    <button class="ib" id="bImp" title="Importar fichas (.json)">Importar</button>
+    <input type="file" id="fImp" accept="application/json,.json" hidden>
+  </div>
+
+  <div id="sheetWrap"></div>
+
+  <div class="foot">
+    <span>Ficha digital de fã para o playtest de Ordem Paranormal RPG II. Gráficos extraídos da ficha editável da comunidade (não oficial, não canônica).</span>
+    <span>Projeto sem fins lucrativos. Ordem Paranormal © Rafael Lange / Jambô Editora.</span>
+  </div>
+</main>
+
+<!-- seletor de dado (painel vertical deslizante) -->
+<div id="pkBack" hidden></div>
+<div id="pk" role="dialog" aria-label="Escolher dado" hidden>
+  <div class="pk-h"><b id="pkT">Dado</b><button id="pkX" class="pk-x" aria-label="Fechar">×</button></div>
+  <div id="pkL" role="listbox"></div>
+</div>
+
+<!-- dock de rolagem -->
+<aside id="dock" aria-live="polite">
+  <div class="dk-main">
+    <div class="dk-res" id="dkRes"><span class="dk-empty">Clique em um atributo ou perícia para rolar.</span></div>
+    <div class="dk-dt">
+      <label for="dt">DT</label>
+      <button class="stp" id="dtM" aria-label="Diminuir DT">−</button>
+      <input id="dt" type="number" inputmode="numeric" min="1" max="99" value="7">
+      <button class="stp" id="dtP" aria-label="Aumentar DT">+</button>
+    </div>
+    <button class="ib" id="hisB" aria-expanded="false" title="Histórico">Histórico</button>
+  </div>
+  <div class="dk-his" id="his" hidden></div>
+</aside>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="ficha-op2.js?v=1"></script>
+<script>try{var t=document.querySelector("#tabs .on");t&&t.scrollIntoView({inline:"center",block:"nearest"})}catch(e){}</script>
+</body>
+</html>
